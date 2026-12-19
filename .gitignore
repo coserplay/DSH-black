@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+VERIFY-*.txt
+*.tmp
+.gradle/
+android/.gradle/
+android/**/build/
+android/local.properties
+*.apk
+.idea/
