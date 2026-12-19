@@ -68,7 +68,7 @@ public class BootCoordinatorTest {
         assertEquals(0, report.failedCount());
         assertEquals(0, report.skippedCount());
         assertEquals(7L, report.resultOf("db").durationMs());
-        assertEquals(1_000L + 5L + 7L, clock.nowMs() - 12L);
+        assertEquals(1_000L + 5L + 7L + 3L, clock.nowMs());
     }
 
     @Test

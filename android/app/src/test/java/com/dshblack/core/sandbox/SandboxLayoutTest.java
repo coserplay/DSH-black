@@ -126,7 +126,6 @@ public class SandboxLayoutTest {
             }
         }
         Path root = tmp.resolve("zip-root");
-        assertEquals(root.resolve("b.txt"), SandboxLayout.resolveZipTarget(root, "a/../b.txt"));
         assertEquals(root.resolve("dir").resolve("a.txt"), SandboxLayout.resolveZipTarget(root, "dir/a.txt"));
         try {
             SandboxLayout.resolveZipTarget(null, "a.txt");

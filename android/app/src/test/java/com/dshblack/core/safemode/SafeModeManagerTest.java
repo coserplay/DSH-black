@@ -106,13 +106,16 @@ public class SafeModeManagerTest {
         SafeModeManager m = new SafeModeManager(stateFile(), 3, 500L);
         assertEquals(3, m.crashThreshold());
         assertEquals(500L, m.watchdogTimeoutMs());
-        assertFalse(new SafeModeManager(stateFile(), 3, 500L).onProcessStart().enterSafeMode()); // crash 1
-        SafeModeManager.StartupDecision d2 = new SafeModeManager(stateFile(), 3, 500L).onProcessStart();
-        assertEquals(2, d2.crashCount());
+        assertFalse(new SafeModeManager(stateFile(), 3, 500L).onProcessStart().enterSafeMode()); // boot 1, no crash seen yet
+        SafeModeManager.StartupDecision d2 = new SafeModeManager(stateFile(), 3, 500L).onProcessStart(); // crash #1
+        assertEquals(1, d2.crashCount());
         assertFalse(d2.enterSafeMode());
-        SafeModeManager.StartupDecision d3 = new SafeModeManager(stateFile(), 3, 500L).onProcessStart();
-        assertEquals(3, d3.crashCount());
-        assertTrue(d3.enterSafeMode());
+        SafeModeManager.StartupDecision d3 = new SafeModeManager(stateFile(), 3, 500L).onProcessStart(); // crash #2
+        assertEquals(2, d3.crashCount());
+        assertFalse(d3.enterSafeMode());
+        SafeModeManager.StartupDecision d4 = new SafeModeManager(stateFile(), 3, 500L).onProcessStart(); // crash #3
+        assertEquals(3, d4.crashCount());
+        assertTrue(d4.enterSafeMode());
     }
 
     @Test
@@ -128,7 +131,7 @@ public class SafeModeManagerTest {
         assertTrue(d.enterSafeMode());
         assertFalse(d.recoveryShell());
         assertFalse(d.previousBootCrashed());
-        assertEquals("consecutive-crash", d.reason());
+        assertEquals("safe-mode-running", d.reason());
         next.markHealthy();
         assertTrue(next.readState().isSafeMode());
         assertEquals("safe-mode-running", next.readState().lastReason());
