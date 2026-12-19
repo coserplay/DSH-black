@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DSH black</string>
+    <string name="game_area_title">游戏区</string>
+    <string name="safe_mode_title">安全模式</string>
+</resources>

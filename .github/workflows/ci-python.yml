@@ -1,0 +1,58 @@
+name: ci-python
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'searchcore/**'
+      - 'memcore/**'
+      - 'ctxcore/**'
+      - 'plancore/**'
+      - 'guardcore/**'
+      - 'answercore/**'
+      - 'cloudcore/**'
+      - 'compactcore/**'
+      - 'statecore/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - '.github/workflows/ci-python.yml'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { slice: S1, name: search-core, script: verify_search.sh, artifact: VERIFY-S1.txt }
+          - { slice: S2, name: mem-core, script: verify_mem.sh, artifact: VERIFY-S2.txt }
+          - { slice: S3, name: ctx-core, script: verify_ctx.sh, artifact: VERIFY-S3.txt }
+          - { slice: S4, name: plan-core, script: verify_plan.sh, artifact: VERIFY-S4.txt }
+          - { slice: S5, name: guard-core, script: verify_guard.sh, artifact: VERIFY-S5.txt }
+          - { slice: S6, name: answer-core, script: verify_answer.sh, artifact: VERIFY-S6.txt }
+          - { slice: S7, name: cloud-core, script: verify_cloud.sh, artifact: VERIFY-S7.txt }
+          - { slice: S8, name: compact-core, script: verify_compact.sh, artifact: VERIFY-S8.txt }
+          - { slice: S9, name: state-core, script: verify_state.sh, artifact: VERIFY-S9.txt }
+    name: "${{ matrix.slice }} ${{ matrix.name }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run ${{ matrix.script }}
+        run: bash scripts/${{ matrix.script }}
+      - name: Show verification report
+        if: always()
+        run: cat ${{ matrix.artifact }} 2>/dev/null || echo "missing ${{ matrix.artifact }}"
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: warn
